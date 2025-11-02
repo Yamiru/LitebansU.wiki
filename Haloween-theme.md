@@ -7,7 +7,7 @@ replace assets/css/pages/punishments.css
  *
  * Plugin Name:   LiteBansU
  * Description:   A modern, secure, and responsive web interface for LiteBans punishment management system.
- * Version:       2.3
+ * Version:       2.5
  * Market URI:    https://builtbybit.com/resources/litebansu-litebans-website.69448/
  * Author URI:    https://yamiru.com
  * License:       MIT
@@ -15,7 +15,8 @@ replace assets/css/pages/punishments.css
  * Repository:    https://github.com/Yamiru/LitebansU/
  * ============================================================================
  */
-/* 🎃 Halloween Theme — Final Polished Version (original layout preserved) 🎃 */
+/* 🎃 Halloween Theme 🎃 */
+
 :root {
     --primary: #ff6b00; /* Pumpkin Orange */
     --info: #b14cff;    /* Mystic Purple */
@@ -86,7 +87,6 @@ body {
     line-height: 1.2;
 }
 
-/* Compact body rows */
 .table tbody tr {
     border-bottom: 1px solid rgba(255, 107, 0, 0.12);
     transition: all var(--transition-fast);
@@ -102,15 +102,19 @@ body {
     line-height: 1.2;
 }
 
-/* Hover effect */
 .table tbody tr:hover {
     background: linear-gradient(90deg, rgba(255, 110, 0, 0.07), rgba(177, 76, 255, 0.05));
     box-shadow: inset 0 0 8px rgba(255, 107, 0, 0.15);
 }
 
-/* Sorting links */
+/* === Sorting links === */
 .sort-link {
     color: var(--text-primary) !important;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
     transition: color var(--transition-fast);
 }
 
@@ -130,7 +134,7 @@ body {
     transform: translateY(-1px);
 }
 
-/* Player info */
+/* === Player Info === */
 .player-info {
     display: flex;
     align-items: center;
@@ -158,7 +162,7 @@ body {
     display: block;
 }
 
-/* Reason cell */
+/* === Reason Cell === */
 .reason-cell {
     display: inline-block;
     vertical-align: middle;
@@ -174,7 +178,7 @@ body {
     color: var(--primary) !important;
 }
 
-/* Status badge */
+/* === Status Badge === */
 .status-badge {
     font-size: 0.75rem;
     padding: var(--space-xs) var(--space-sm);
@@ -191,7 +195,7 @@ body {
     transform: scale(1.05);
 }
 
-/* Buttons */
+/* === Buttons === */
 .btn {
     background: linear-gradient(135deg, #ff6b00, #b14cff);
     color: #fff !important;
@@ -213,7 +217,7 @@ body {
     transform: translateY(-1px);
 }
 
-/* Pagination */
+/* === Pagination === */
 .pagination {
     display: flex;
     align-items: center;
@@ -242,7 +246,6 @@ body {
     opacity: 0.5;
 }
 
-/* Pagination info box */
 .pagination-info {
     padding: var(--space-sm) var(--space-lg);
     background: var(--bg-secondary);
@@ -251,7 +254,7 @@ body {
     font-weight: 500;
 }
 
-/* Search Bar */
+/* === Search Bar (original dimensions restored) === */
 .search-bar,
 .search-form {
     display: flex;
@@ -265,47 +268,77 @@ body {
 .search-form input[type="search"] {
     flex: 1;
     padding: 0.45rem 0.9rem;
-    border: 1px solid rgba(255, 110, 0, 0.25);
+    border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
     background: var(--bg-secondary);
     color: var(--text-primary);
     font-size: 0.9rem;
-    height: 38px;
+    line-height: 1.2;
     transition: all 0.25s ease;
+    height: 38px; /* pôvodná výška */
 }
 
 .search-bar input[type="text"]:focus,
 .search-form input[type="search"]:focus {
     border-color: var(--primary);
-    box-shadow: inset 0 0 6px rgba(255, 110, 0, 0.3);
+    box-shadow: 0 0 5px rgba(255, 110, 0, 0.2);
     outline: none;
 }
 
 .search-bar button,
 .search-form button {
-    background: linear-gradient(135deg, #ff6b00, #b14cff);
-    border: none;
+    position: relative;
+    overflow: hidden;
+    padding: 0.45rem 1rem;
+    height: 55px; /* pôvodná výška tlačidla */
     border-radius: var(--radius-md);
+    background: linear-gradient(135deg, #ff6b00, #b14cff);
     color: #fff;
     font-weight: 600;
+    text-transform: uppercase;
     font-size: 0.85rem;
     letter-spacing: 0.3px;
-    padding: 0.45rem 1rem;
-    height: 38px;
-    box-shadow: inset 0 0 5px rgba(255, 110, 0, 0.25);
+    border: none;
+    cursor: pointer;
     transition: all 0.25s ease;
+    box-shadow: 0 0 4px rgba(255, 110, 0, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
+    top: 2px; /* zachované posunutie */
 }
 
 .search-bar button:hover,
 .search-form button:hover {
     background: linear-gradient(135deg, #b14cff, #ff6b00);
-    box-shadow: inset 0 0 8px rgba(255, 110, 0, 0.3);
+    transform: translateY(-1px);
+    box-shadow: 0 0 8px rgba(255, 110, 0, 0.3);
 }
 
-/* Headings */
+.search-bar button::before,
+.search-form button::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 35%;
+    height: 100%;
+    background: linear-gradient(120deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+    transform: skewX(-20deg);
+}
+
+.search-bar button:hover::before,
+.search-form button:hover::before {
+    animation: scanline 1.2s forwards;
+}
+
+.search-bar button i,
+.search-form button i {
+    margin-right: 0.35rem;
+    font-size: 0.9rem;
+}
+
+/* === Headings === */
 .punishments-page h1 {
     background: linear-gradient(90deg, #ff6b00, #b14cff);
     -webkit-background-clip: text;
@@ -313,12 +346,12 @@ body {
     text-shadow: 0 0 12px rgba(255, 110, 0, 0.35);
 }
 
-/* Icon glow */
+/* === Icon Glow === */
 .punishments-page i {
     filter: drop-shadow(0 0 5px rgba(255, 110, 0, 0.35));
 }
 
-/* Mobile Cards */
+/* === Mobile Cards === */
 .mobile-punishment-card .card {
     background: linear-gradient(160deg, var(--card-bg) 0%, rgba(255, 110, 0, 0.02) 100%);
     border: 1px solid rgba(255, 110, 0, 0.15);
@@ -332,4 +365,12 @@ body {
 .mobile-punishment-card .card-body {
     padding: 0.9rem;
 }
+
+/* === Scanline animation (from original) === */
+@keyframes scanline {
+    0% { left: -100%; opacity: 0.2; }
+    50% { left: 40%; opacity: 0.5; }
+    100% { left: 120%; opacity: 0; }
+}
+
 ```

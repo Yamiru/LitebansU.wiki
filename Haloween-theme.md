@@ -1,4 +1,8 @@
 replace assets/css/pages/punishments.css
+
+demo: https://litebans.avalonia.sk
+
+
 ```
 /**
  * ============================================================================

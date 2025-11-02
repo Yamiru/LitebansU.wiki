@@ -1,4 +1,4 @@
-punishments.css
+replace assets/css/pages/punishments.css
 ```
 /**
  * ============================================================================

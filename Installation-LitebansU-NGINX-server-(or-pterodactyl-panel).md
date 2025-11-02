@@ -16,13 +16,8 @@ Replace the following placeholders with your actual values:
 
 ```nginx
 server {
-    listen 80;
-    server_name litebans.avalonia.sk;
-    return 301 https://litebans.avalonia.sk$request_uri;
-}
-
-server {
-    listen 443 ssl http2;
+    listen 443 ssl;
+    http2 on;
     server_name litebans.avalonia.sk;
 
     root /var/www/litebans;
@@ -36,7 +31,6 @@ server {
 
     client_max_body_size 100m;
 
-    # Security Headers
     add_header X-Content-Type-Options nosniff always;
     add_header X-Frame-Options "DENY" always;
     add_header X-XSS-Protection "1; mode=block" always;
@@ -45,26 +39,22 @@ server {
     add_header Strict-Transport-Security "max-age=15768000; preload" always;
     add_header Server "" always;
 
-    # Allow robots.txt
     location = /robots.txt {
         allow all;
         log_not_found off;
         access_log off;
     }
 
-    # Cache static files
     location ~* \.(ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|eot|pdf|txt)$ {
         expires 30d;
         access_log off;
         add_header Cache-Control "public";
     }
 
-    # Main routing to index.php
     location / {
         try_files $uri $uri/ /index.php?$query_string;
     }
 
-    # PHP processing
     location ~ \.php$ {
         include fastcgi_params;
         fastcgi_pass unix:/run/php/php8.4-fpm.sock;
@@ -73,7 +63,6 @@ server {
         fastcgi_param SCRIPT_NAME $fastcgi_script_name;
     }
 
-    # Block hidden files (except .well-known)
     location ~ /\.(?!well-known).* {
         deny all;
     }

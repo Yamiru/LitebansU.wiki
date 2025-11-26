@@ -173,3 +173,15 @@ $${\color{red}8.}$$ Optional: Ban Management module. https://example.com/install
 $${\color{red}9.}$$ Enjoy the system — and if you like it, support us with a positive rating. 
 
 $${\color{lightgreen}Thank \space you!}$$
+
+$${\color{red}❌}$$
+$${\color{red}AUTH❓ERROR}$$
+
+_If your Discord or Google login is not working, the issue is usually caused by missing or incorrect values in your `.env` file._
+_Make sure these two settings are properly configured:_
+
+`BASE_URL`
+
+`SITE_URL`
+
+Additionally, for Google Auth, check that the redirect URL does not end with a trailing slash `/`.

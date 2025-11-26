@@ -7,19 +7,19 @@ $${\color{red}3.}$$ .env file example:
 # Database Configuration
 DB_HOST=localhost
 DB_PORT=3306
-DB_NAME=proserver
-DB_USER=proserver
-DB_PASS=heslo_sem
+DB_NAME=
+DB_USER=
+DB_PASS=
 DB_DRIVER=mysql
 TABLE_PREFIX=litebans_
 
 # Site Configuration
 SITE_NAME=LiteBansU
-FOOTER_SITE_NAME=proserver.sk
+FOOTER_SITE_NAME=
 ITEMS_PER_PAGE=100
-TIMEZONE=Europe/Bratislava
+TIMEZONE=UTC
 DATE_FORMAT=Y-m-d H:i:s
-BASE_URL=https://mc.proserver.sk
+BASE_URL=
 
 # Avatar Configuration
 AVATAR_PROVIDER=crafatar
@@ -46,7 +46,7 @@ ADMIN_ENABLED=true
 ADMIN_PASSWORD=
 
 # Allow password login
-ALLOW_PASSWORD_LOGIN=false
+ALLOW_PASSWORD_LOGIN=true
 
 # Google OAuth Configuration
 GOOGLE_AUTH_ENABLED=false
@@ -72,20 +72,20 @@ SHOW_CONTACT_EMAIL=true
 SHOW_CONTACT_FORUM=true
 
 # SEO Configuration
-SITE_URL=https://mc.proserver.sk
+SITE_URL=
 SITE_CHARSET=UTF-8
 SITE_VIEWPORT=width=device-width, initial-scale=1.0
 SITE_ROBOTS=index, follow
 SITE_DESCRIPTION=View and search player punishments on our Minecraft server
-SITE_TITLE_TEMPLATE={{page}} | {{site}}
+SITE_TITLE_TEMPLATE={page} - {site}
 SITE_THEME_COLOR=#ef4444
 SITE_OG_IMAGE=/og-image.png
-SITE_TWITTER_SITE=@proserver
-SITE_KEYWORDS=minecraft,litebans,punishments,bans,mutes,server,proserver.sk
+SITE_TWITTER_SITE=@yourtwitter
+SITE_KEYWORDS=minecraft,litebans,punishments,bans,mutes,server
 
 # SEO Advanced
 SEO_ENABLE_SCHEMA=true
-SEO_ORGANIZATION_NAME=ProServer.sk
+SEO_ORGANIZATION_NAME=LiteBansU
 SEO_ORGANIZATION_LOGO=/logo.png
 SEO_SOCIAL_FACEBOOK=
 SEO_SOCIAL_TWITTER=
@@ -96,14 +96,11 @@ SEO_CONTACT_TYPE=CustomerService
 SEO_CONTACT_PHONE=
 SEO_CONTACT_EMAIL=
 SEO_PRICE_CURRENCY=EUR
-SEO_LOCALE=sk_SK
+SEO_LOCALE=en_US
 SEO_AI_TRAINING=true
-
-# GEO LOCATION – Slovensko, Košice
-SEO_GEO_REGION=SK
-SEO_GEO_PLACENAME=Kosice
-SEO_GEO_POSITION=48.716385;21.261074
-
+SEO_GEO_REGION=
+SEO_GEO_PLACENAME=
+SEO_GEO_POSITION=
 SEO_FACEBOOK_APP_ID=
 SEO_TWITTER_CREATOR=
 

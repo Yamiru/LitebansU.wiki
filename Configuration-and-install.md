@@ -1,8 +1,8 @@
-1. Download and upload the [latest version](https://github.com/Yamiru/LitebansU/releases) of the script .
+$${\color{red}1.}$$  Download and upload the [latest version](https://github.com/Yamiru/LitebansU/releases) of the script .
 
-2. Use the https://yoursite/install.php wizard or manually create a .env file in the root directory of the banlist.
+$${\color{red}2.}$$ Use the https://yoursite/install.php wizard or manually create a .env file in the root directory of the banlist.
 
-3. .env file example:
+$${\color{red}3.}$$ .env file example:
 ```
 # Database Configuration
 DB_HOST=localhost
@@ -120,13 +120,13 @@ CACHE_LIFETIME=3600
 DEMO_MODE=false
 ```
 
-4. Log in to the admin panel using Google Auth or Discord Auth.  
+$${\color{red}4.}$$ Log in to the admin panel using Google Auth or Discord Auth.  
    The first user who logs in is automatically granted **admin** permissions.  
    All additional users can be added in the **Users** section — just enter their name and email.  
    The system will auto-sync permissions based on the **email address**, meaning Google/Discord login will automatically match the assigned role.  
    Recommended: disable normal password login and enable Google Auth and/or Discord Auth.
 
-5. Google Auth setup guide:
+$${\color{red}5.}$$ Google Auth setup guide:
 
 #### Google OAuth Setup
 
@@ -145,7 +145,7 @@ GOOGLE_CLIENT_ID=your_client_id.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=your_client_secret
 ```
 
-6. Discord Auth setup guide:
+$${\color{red}6.}$$ Discord Auth setup guide:
 
 #### Discord OAuth Setup (Beta)
 
@@ -164,10 +164,12 @@ DISCORD_CLIENT_ID=your_discord_client_id
 DISCORD_CLIENT_SECRET=your_discord_client_secret
 ```
 
-7. Fill in all required information and the web interface will be fully functional.
+$${\color{red}7.}$$ Fill in all required information and the web interface will be fully functional.
 
-8. Optional: Ban Management module. https://example.com/install-demos.php
+$${\color{red}8.}$$ Optional: Ban Management module. https://example.com/install-demos.php
 - edit templates/admin/dashboard.php
 - Add this after this tag `</li>`: `<li class="nav-item" role="presentation"> <a class="nav-link" href="demos/"> <i class="fas fa-video"></i> Demo Management </a> </li>`
 
-9. Enjoy the system — and if you like it, support us with a positive rating. Thank you!
+$${\color{red}9.}$$ Enjoy the system — and if you like it, support us with a positive rating. 
+
+$${\color{lightgreen}Thank \space you!}$$

@@ -1,7 +1,8 @@
 replace assets/css/pages/punishments.css
 
-```/**
- * ============================================================================
+_If you see question marks or incorrect symbols instead of snowflakes, you need to change your file to UTF-8 — that means **re-saving** it in UTF-8 format._
+
+``` * ============================================================================
  * LiteBansU 
  * ============================================================================
  * 
@@ -18,690 +19,425 @@ replace assets/css/pages/punishments.css
 
 /* 🎄 Christmas Edition 🎄 */ 
 
-/* ========================
-   VIANOČNÉ FARBY & PREMENNÉ
-   ======================== */
+/* ==============================
+   ROOT PREMENNÉ – LED FARBY
+   ============================== */
 :root {
-    --christmas-red: #c41e3a;
-    --christmas-green: #165b33;
-    --christmas-gold: #ffd700;
-    --christmas-silver: #c0c0c0;
-    --christmas-white: #f8f9fa;
-    --christmas-dark-red: #8b1e2f;
-    --christmas-dark-green: #0d3d22;
-    --christmas-light-red: #ff4458;
-    --christmas-light-green: #2e8b57;
-    --snow-white: #ffffff;
+    /* LED farby */
+    --led-blue: #4db8ff;
+    --led-blue-dark: #1a7fcc;
+    --led-glow: rgba(125, 210, 255, 0.7);
+
+    /* Override základných farieb layoutu */
+    --primary: #4db8ff;
+    --accent: #0099ff;
+    --gradient-start: #001933;
+    --gradient-end: #000000;
 }
 
-/* ========================
-   SNEHOVÉ VLOČKY ANIMÁCIA
-   ======================== */
-@keyframes snowfall {
-    0% {
-        transform: translateY(-10vh) translateX(0) rotate(0deg);
-        opacity: 0;
-    }
-    10% {
-        opacity: 1;
-    }
-    90% {
-        opacity: 1;
-    }
-    100% {
-        transform: translateY(110vh) translateX(100px) rotate(360deg);
-        opacity: 0;
-    }
+/* ==============================
+   ZÁKLAD POZADIA
+   ============================== */
+body.theme-dark {
+    background: radial-gradient(circle at 30% 20%, #111827, #020617) !important;
+    color: #e5f1ff !important;
+    overflow-x: hidden;
 }
 
-@keyframes snowfall-slow {
-    0% {
-        transform: translateY(-10vh) translateX(0) rotate(0deg);
-        opacity: 0;
-    }
-    10% {
-        opacity: 0.8;
-    }
-    90% {
-        opacity: 0.8;
-    }
-    100% {
-        transform: translateY(110vh) translateX(-80px) rotate(-360deg);
-        opacity: 0;
-    }
+/* Hero gradient fix – žiadna fialová */
+.hero-gradient {
+    background: linear-gradient(180deg, #0b1220, #020617) !important;
+    opacity: 1 !important;
 }
 
-/* Snehové vločky overlay */
+/* ==============================
+   SNEH – LED WINTER
+   ============================== */
+@keyframes ledsnow1 {
+    from { transform: translateY(-10vh) translateX(0); }
+    to   { transform: translateY(110vh) translateX(-40px); }
+}
+
+@keyframes ledsnow2 {
+    from { transform: translateY(-10vh) translateX(0); }
+    to   { transform: translateY(110vh) translateX(60px); }
+}
+
+/* Vrstva 1 – menšie vločky */
 body::before {
-    content: "❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄";
+    content: "❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆ ❄";
     position: fixed;
-    top: -50px;
+    top: -120px;
     left: 0;
     width: 100%;
-    font-size: 24px;
-    color: var(--snow-white);
-    opacity: 0.6;
+    font-size: 22px;
+    color: #e8f7ff;
+    opacity: 0.55;
+    letter-spacing: 100px;
+    text-shadow: 0 0 8px var(--led-glow);
+    animation: ledsnow1 14s linear infinite;
     pointer-events: none;
-    z-index: 9999;
-    animation: snowfall 15s linear infinite;
-    letter-spacing: 80px;
-    text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+    z-index: 0;
 }
 
+/* Vrstva 2 – väčšie vločky */
 body::after {
-    content: "❅ ❅ ❅ ❅ ❅ ❅ ❅ ❅ ❅ ❅ ❅ ❅";
+    content: "❆ ❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆";
     position: fixed;
-    top: -100px;
+    top: -150px;
     left: 0;
     width: 100%;
-    font-size: 32px;
-    color: var(--snow-white);
-    opacity: 0.4;
+    font-size: 28px;
+    color: #dff6ff;
+    opacity: 0.35;
+    letter-spacing: 160px;
+    text-shadow: 0 0 10px var(--led-glow);
+    animation: ledsnow2 22s linear infinite;
     pointer-events: none;
-    z-index: 9998;
-    animation: snowfall-slow 20s linear infinite;
-    letter-spacing: 120px;
-    text-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+    z-index: 0;
 }
 
-/* ========================
-   VIANOČNÉ SVETIELKA
-   ======================== */
-@keyframes twinkle {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
+/* Ak existujú ďalšie overlay vrstvy (JS snow atď.) – zrušíme im klikateľnosť */
+.hero-gradient::before,
+.hero-gradient::after,
+.main-content::before,
+.main-content::after,
+#snowfall-canvas,
+.snowfall-container,
+.snowflake {
+    pointer-events: none !important;
+    z-index: 0 !important;
 }
 
-@keyframes lights {
-    0% { color: var(--christmas-red); }
-    25% { color: var(--christmas-gold); }
-    50% { color: var(--christmas-green); }
-    75% { color: var(--christmas-gold); }
-    100% { color: var(--christmas-red); }
+/* ==============================
+   NAVBAR – LED ŠTÝL
+   ============================== */
+.navbar-modern {
+    background: linear-gradient(90deg, #111827, #020617) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    box-shadow: 0 0 24px rgba(15, 23, 42, 0.9);
 }
 
-/* Page Header s vianočnými dekoráciami */
-.punishments-page h1 {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    margin-bottom: var(--space-xl);
+.navbar-brand span {
+    color: #e5f1ff !important;
+    font-weight: 600;
+}
+
+/* Links + text v menu */
+.navbar-nav .nav-link,
+.navbar-nav .nav-item .nav-link span {
+    color: #cfeaff !important;
+    font-weight: 500;
+    transition: color 0.2s ease, text-shadow 0.2s ease, background 0.2s ease;
+}
+
+/* Ikonky v menu (Font Awesome) */
+.navbar-nav .nav-link i,
+.navbar-nav .nav-link .fa,
+.navbar-nav .nav-link i::before,
+.navbar-nav .nav-link .fa::before {
+    color: #cfeaff !important;
+    transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+/* Hover */
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link:hover span {
+    color: var(--led-blue) !important;
+    text-shadow: 0 0 8px var(--led-glow);
+}
+
+.navbar-nav .nav-link:hover i,
+.navbar-nav .nav-link:hover .fa,
+.navbar-nav .nav-link:hover i::before,
+.navbar-nav .nav-link:hover .fa::before {
+    color: var(--led-blue) !important;
+}
+
+/* Aktívna položka */
+.nav-item.active .nav-link {
+    background: linear-gradient(135deg, var(--led-blue), var(--led-blue-dark)) !important;
+    color: #ffffff !important;
+    border-radius: 10px;
+    padding-inline: 12px !important;
+    box-shadow: 0 0 16px var(--led-glow);
+}
+
+/* Ikona v aktívnej položke */
+.nav-item.active .nav-link i,
+.nav-item.active .nav-link .fa,
+.nav-item.active .nav-link i::before,
+.nav-item.active .nav-link .fa::before {
+    color: #ffffff !important;
+}
+
+/* Badge v menu (počty) */
+.navbar-nav .nav-link .badge {
+    background: rgba(15, 23, 42, 0.9);
+    border-radius: 999px;
+    color: #e5f1ff;
+    font-size: 0.7rem;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+/* ==============================
+   HLAVNÝ OBSAH / KARTY
+   ============================== */
+.main-content {
     position: relative;
-    padding: var(--space-md);
-    background: linear-gradient(135deg, var(--christmas-dark-red) 0%, var(--christmas-dark-green) 100%);
-    border-radius: var(--radius-lg);
-    color: var(--christmas-white) !important;
-    box-shadow: 0 4px 20px rgba(196, 30, 58, 0.3);
-}
-
-.punishments-page h1::before {
-    content: "🎄";
-    font-size: 1.5em;
-    margin-right: 0.3em;
-    animation: twinkle 2s ease-in-out infinite;
-}
-
-.punishments-page h1::after {
-    content: "🎅";
-    font-size: 1.2em;
-    margin-left: auto;
-    animation: twinkle 2.5s ease-in-out infinite;
-}
-
-/* ========================
-   TABLE STYLES - VIANOČNÉ
-   ======================== */
-.table-responsive {
-    border-radius: var(--radius-lg);
-    box-shadow: 0 8px 30px rgba(196, 30, 58, 0.2);
-    overflow: auto;
-    background: linear-gradient(180deg, rgba(22, 91, 51, 0.1) 0%, rgba(196, 30, 58, 0.05) 100%);
-    -webkit-overflow-scrolling: touch;
-    border: 2px solid var(--christmas-gold);
-    position: relative;
-}
-
-.table-responsive::before {
-    content: "🌟";
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    font-size: 20px;
-    animation: twinkle 1.5s ease-in-out infinite;
     z-index: 1;
+}
+
+.card {
+    background: radial-gradient(circle at top left, rgba(15,23,42,0.95), rgba(15,23,42,0.9)) !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.85);
+}
+
+/* Stat karty hore (bans, mutes, warnings, kicks) – len jemne LED */
+.stat-card-main {
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.9);
+}
+
+/* ==============================
+   TABUĽKY – LED FROST
+   ============================== */
+.table-responsive {
+    border-radius: 14px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 0 20px rgba(15, 23, 42, 1), 0 0 18px rgba(125, 210, 255, 0.18);
+    overflow: hidden;
 }
 
 .table {
     margin-bottom: 0;
-    background: var(--table-bg);
-    table-layout: auto;
+    background: transparent;
+    color: #e5f1ff;
 }
 
 .table thead {
-    background: linear-gradient(135deg, var(--christmas-red) 0%, var(--christmas-dark-red) 100%);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    border-bottom: 3px solid var(--christmas-gold);
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.9));
 }
 
 .table thead th {
-    background: transparent;
-    color: var(--christmas-white) !important;
-    border-bottom: 2px solid var(--christmas-gold);
-    padding: var(--space-sm);
-    vertical-align: middle;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+    color: #e5f1ff !important;
+    padding: 0.6rem 0.75rem;
+    font-weight: 600;
     white-space: nowrap;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-    font-weight: 700;
 }
 
-/* Sortovací linky - vianočné */
+.table tbody td {
+    border-top: 1px solid rgba(30, 64, 175, 0.25);
+    padding: 0.55rem 0.75rem;
+    color: #e5f1ff !important;
+    vertical-align: middle;
+    height: 52px;
+}
+
+/* Hover riadok */
+.table tbody tr:hover {
+    background: radial-gradient(circle at left, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.95));
+    box-shadow: inset 3px 0 0 var(--led-blue);
+}
+
+/* Sort linky v hlavičke */
 .sort-link {
-    color: var(--christmas-white) !important;
-    text-decoration: none;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.35rem;
+    color: #e5f1ff !important;
+    text-decoration: none;
     cursor: pointer;
-    transition: all var(--transition-fast);
-}
-
-.sort-link:hover {
-    color: var(--christmas-gold) !important;
-    transform: scale(1.05);
+    transition: color 0.2s ease, text-shadow 0.2s ease, transform 0.15s ease;
 }
 
 .sort-link i {
-    font-size: 0.875rem;
-    opacity: 0.8;
-    transition: all var(--transition-fast);
+    font-size: 0.8rem;
+    opacity: 0.7;
+}
+
+.sort-link:hover {
+    color: var(--led-blue) !important;
+    text-shadow: 0 0 6px var(--led-glow);
+    transform: translateY(-1px);
 }
 
 .sort-link:hover i {
     opacity: 1;
-    color: var(--christmas-gold);
 }
 
-.table tbody {
-    background: var(--table-bg);
-}
-
-.table tbody tr {
-    cursor: pointer;
-    transition: all var(--transition-fast);
-    background: transparent;
-    border-color: rgba(196, 30, 58, 0.1);
-    position: relative;
-}
-
-.table tbody tr:nth-child(even) {
-    background: rgba(22, 91, 51, 0.03);
-}
-
-.table tbody tr:hover {
-    background: linear-gradient(90deg, rgba(196, 30, 58, 0.1) 0%, rgba(22, 91, 51, 0.1) 100%);
-    box-shadow: inset 3px 0 0 var(--christmas-gold);
-}
-
-.table tbody td {
-    background: transparent;
-    color: var(--text-primary) !important;
-    border-color: rgba(196, 30, 58, 0.1);
-    padding: var(--space-sm);
-    vertical-align: middle;
-    word-wrap: break-word;
-    word-break: break-word;
-}
-
-/* ========================
-   PLAYER INFO - VIANOČNÉ
-   ======================== */
+/* ==============================
+   PLAYER CELL – AVATAR + MENO
+   ============================== */
 .player-info {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem;
+    white-space: nowrap;
 }
 
 .player-info .avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-md);
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 8px;
+    border: 2px solid var(--led-blue);
+    box-shadow: 0 0 10px var(--led-glow);
     flex-shrink: 0;
-    border: 2px solid var(--christmas-gold);
-    box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
-    transition: all var(--transition-fast);
-}
-
-.player-info:hover .avatar {
-    transform: rotate(5deg) scale(1.1);
-    box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
-}
-
-.player-info > div {
-    flex: 1;
 }
 
 .player-info .fw-bold {
-    font-weight: 600;
-    color: var(--text-primary) !important;
+    color: #e5f1ff !important;
     display: block;
 }
 
 .player-info small {
+    color: #9ca3af !important;
     font-size: 0.75rem;
-    color: var(--text-secondary) !important;
-    font-family: var(--font-mono);
-    display: block;
 }
 
-/* ========================
-   REASON CELL - VIANOČNÉ
-   ======================== */
-.reason-cell {
-    display: inline-block;
-    vertical-align: middle;
-    padding: 0 0.25rem;
-    color: var(--text-primary) !important;
-    line-height: 1.4;
-    cursor: help;
-    border-bottom: 1px dotted var(--christmas-gold);
-    transition: all var(--transition-fast);
-    word-wrap: break-word;
-    word-break: break-word;
-}
-
-.reason-cell:hover {
-    color: var(--christmas-red) !important;
-    border-bottom-color: var(--christmas-red);
-}
-
-/* Staff name color - vianočné */
-.table .text-primary {
-    color: var(--christmas-green) !important;
-    font-weight: 600;
-}
-
-/* Date text */
-.table small {
-    color: var(--text-secondary) !important;
-}
-
-/* ========================
-   BADGES - VIANOČNÉ
-   ======================== */
-.badge {
-    border-radius: var(--radius-md);
-    padding: 0.35em 0.65em;
-    font-weight: 600;
-    border: 1px solid transparent;
-    transition: all var(--transition-fast);
-}
-
-/* Status badges s vianočnými farbami */
+/* ==============================
+   STATUS BADGE + BADGE COLORS
+   ============================== */
 .status-badge {
-    font-size: 0.75rem;
-    padding: var(--space-xs) var(--space-sm);
-    border-radius: var(--radius-md);
-    font-weight: 700;
+    font-size: 0.72rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    font-weight: 700;
 }
 
 .status-badge.status-active {
-    background: linear-gradient(135deg, var(--christmas-red), var(--christmas-dark-red));
-    color: white;
-    box-shadow: 0 2px 8px rgba(196, 30, 58, 0.4);
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.6);
 }
 
 .status-badge.status-expired {
-    background: linear-gradient(135deg, var(--christmas-green), var(--christmas-dark-green));
-    color: white;
-    box-shadow: 0 2px 8px rgba(22, 91, 51, 0.4);
+    background: linear-gradient(135deg, #64748b, #4b5563);
+    color: #e5e7eb;
 }
 
 .status-badge.status-inactive {
-    background: linear-gradient(135deg, var(--christmas-silver), #999);
-    color: white;
-    box-shadow: 0 2px 8px rgba(192, 192, 192, 0.4);
+    background: linear-gradient(135deg, #6b7280, #374151);
+    color: #e5e7eb;
 }
 
-.badge.bg-danger {
-    background: linear-gradient(135deg, var(--christmas-red), var(--christmas-light-red)) !important;
-    border-color: var(--christmas-dark-red);
-    box-shadow: 0 2px 8px rgba(196, 30, 58, 0.3);
-}
-
-.badge.bg-success {
-    background: linear-gradient(135deg, var(--christmas-green), var(--christmas-light-green)) !important;
-    border-color: var(--christmas-dark-green);
-    box-shadow: 0 2px 8px rgba(22, 91, 51, 0.3);
-}
-
-.badge.bg-warning {
-    background: linear-gradient(135deg, var(--christmas-gold), #ffed4e) !important;
-    color: #333 !important;
-    border-color: #d4af37;
-    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
-}
-
-.badge.bg-secondary {
-    background: linear-gradient(135deg, #6c757d, #545b62) !important;
-    border-color: #4e555b;
-}
-
-/* ========================
-   MOBILE CARDS - VIANOČNÉ
-   ======================== */
-.mobile-punishment-list {
-    display: none;
-    margin: 0 calc(var(--space-sm) * -1);
-}
-
-.mobile-punishment-card {
-    cursor: pointer;
-    transition: all var(--transition-fast);
-    margin-bottom: var(--space-md);
-}
-
-.mobile-punishment-card:hover {
-    transform: translateY(-3px) scale(1.02);
-}
-
-.mobile-punishment-card .card {
-    border: 2px solid var(--christmas-gold);
-    transition: all var(--transition-fast);
-    margin: 0 var(--space-sm);
-    background: linear-gradient(135deg, rgba(196, 30, 58, 0.05), rgba(22, 91, 51, 0.05));
-    border-radius: var(--radius-lg);
-    box-shadow: 0 4px 15px rgba(196, 30, 58, 0.1);
-}
-
-.mobile-punishment-card:active .card,
-.mobile-punishment-card:hover .card {
-    border-color: var(--christmas-red);
-    box-shadow: 0 8px 25px rgba(196, 30, 58, 0.3);
-    background: linear-gradient(135deg, rgba(196, 30, 58, 0.1), rgba(22, 91, 51, 0.1));
-}
-
-.mobile-punishment-card .avatar {
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radius-md);
-    flex-shrink: 0;
-    border: 2px solid var(--christmas-gold);
-    box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
-}
-
-.mobile-punishment-card h6 {
-    font-size: 1rem;
-    color: var(--text-primary) !important;
-    margin-bottom: 0.25rem;
-    word-break: break-word;
-    font-weight: 700;
-}
-
-.mobile-punishment-card .badge {
-    font-size: 0.75rem;
-    display: inline-block;
-    margin-right: 0.25rem;
-    margin-bottom: 0.25rem;
-}
-
-.mobile-punishment-card .text-truncate {
-    color: var(--text-primary) !important;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.mobile-punishment-card .text-muted {
-    color: var(--text-secondary) !important;
-    font-size: 0.875rem;
-}
-
-.mobile-punishment-card strong {
-    color: var(--christmas-green) !important;
+/* ==============================
+   TLAČIDLÁ – LED GLOW
+   ============================== */
+.btn,
+.pagination .btn,
+.search-bar button,
+.search-form button,
+.btn-navbar {
+    background: linear-gradient(135deg, var(--led-blue), var(--led-blue-dark)) !important;
+    border: none !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+    box-shadow: 0 0 14px var(--led-glow);
     font-weight: 600;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
 }
 
-.mobile-punishment-card .row {
-    margin-left: 0;
-    margin-right: 0;
-    gap: var(--space-xs);
+.btn:hover,
+.pagination .btn:hover:not(.disabled),
+.search-bar button:hover,
+.search-form button:hover,
+.btn-navbar:hover {
+    background: linear-gradient(135deg, var(--led-blue-dark), var(--led-blue)) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 0 18px var(--led-glow);
 }
 
-.mobile-punishment-card .col-6,
-.mobile-punishment-card .col-12 {
-    padding-left: 0;
-    padding-right: var(--space-sm);
+/* Sekundárne/outline tlačidlá – minimálne úpravy */
+.btn-secondary,
+.btn-outline-secondary {
+    background: rgba(15, 23, 42, 0.9) !important;
+    border: 1px solid rgba(148, 163, 184, 0.8) !important;
+    color: #e5f1ff !important;
+    box-shadow: none !important;
 }
 
-.mobile-punishment-card .card-body {
-    padding: var(--space-md);
+.btn-secondary:hover,
+.btn-outline-secondary:hover {
+    background: rgba(30, 64, 175, 0.85) !important;
+    border-color: rgba(191, 219, 254, 1) !important;
 }
 
-/* ========================
-   NO DATA STATE - VIANOČNÉ
-   ======================== */
-.no-data-state {
-    text-align: center;
-    padding: var(--space-3xl) var(--space-lg);
-    background: linear-gradient(135deg, rgba(196, 30, 58, 0.05), rgba(22, 91, 51, 0.05));
-    border-radius: var(--radius-lg);
-    border: 2px dashed var(--christmas-gold);
+/* Search input */
+.search-bar input[type="text"],
+.search-form input[type="search"] {
+    background: rgba(15, 23, 42, 0.95);
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    color: #e5f1ff;
 }
 
-.no-data-state i {
-    font-size: 3rem;
-    color: var(--christmas-red);
-    margin-bottom: var(--space-md);
-    animation: twinkle 2s ease-in-out infinite;
-}
-
-.no-data-state h4 {
-    color: var(--christmas-green);
-    margin-bottom: var(--space-sm);
-    font-weight: 700;
-}
-
-.no-data-state p {
-    color: var(--text-tertiary);
-}
-
-/* ========================
-   PAGINATION - VIANOČNÉ
-   ======================== */
-.pagination {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-sm);
-    margin-top: var(--space-xl);
-}
-
-.pagination .btn {
-    min-width: auto;
-    padding: var(--space-sm) var(--space-md);
-    background: linear-gradient(135deg, var(--christmas-red), var(--christmas-dark-red));
-    border: 2px solid var(--christmas-gold);
-    color: white;
-    font-weight: 600;
-    transition: all var(--transition-fast);
-}
-
-.pagination .btn:hover:not(.disabled) {
-    background: linear-gradient(135deg, var(--christmas-green), var(--christmas-dark-green));
-    transform: scale(1.05);
-    box-shadow: 0 4px 15px rgba(196, 30, 58, 0.3);
-}
-
-.pagination .btn.disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
+/* Pagination info */
 .pagination-info {
-    padding: var(--space-sm) var(--space-lg);
-    background: linear-gradient(135deg, rgba(196, 30, 58, 0.1), rgba(22, 91, 51, 0.1));
-    border-radius: var(--radius-md);
-    color: var(--christmas-green);
-    font-weight: 600;
-    border: 2px solid var(--christmas-gold);
+    background: rgba(15, 23, 42, 0.95);
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    color: #cbd5f5;
 }
 
-/* ========================
-   MOBILE RESPONSIVE
-   ======================== */
+/* Disabled pagination button */
+.pagination .btn.disabled {
+    opacity: 0.4 !important;
+    box-shadow: none !important;
+}
+
+/* ==============================
+   MODAL CLICK FIX – DÔLEŽITÉ
+   ============================== */
+
+/* Zrušenie vlastného z-indexu z layoutu,
+   ktorý prebil bootstrap modal stacking */
+.container,
+main {
+    z-index: auto !important;
+    position: relative !important;
+}
+
+/* Modal a backdrop nad všetkým */
+.modal-backdrop.show {
+    z-index: 99998 !important;
+}
+
+.modal {
+    z-index: 99999 !important;
+}
+
+.modal-dialog {
+    z-index: 100000 !important;
+}
+
+.modal-content {
+    position: relative;
+    z-index: 100001 !important;
+}
+
+/* ==============================
+   RESPONSIVE DOĽADENIE
+   ============================== */
 @media (max-width: 768px) {
-    .table-responsive {
-        display: none;
-    }
-    
-    .mobile-punishment-list {
-        display: block;
-    }
-    
-    .punishments-page h1 {
-        font-size: 1.5rem;
-        margin-bottom: var(--space-lg);
-    }
-    
-    .pagination {
-        flex-wrap: wrap;
-    }
-    
-    .pagination-info {
-        order: -1;
-        width: 100%;
-        text-align: center;
-        margin-bottom: var(--space-sm);
-        font-size: 0.875rem;
-    }
-    
-    .pagination .btn {
-        font-size: 0.875rem;
-        padding: var(--space-xs) var(--space-sm);
-    }
-    
-    /* Menej snehových vločiek na mobile */
     body::before {
-        letter-spacing: 40px;
+        letter-spacing: 60px;
         font-size: 18px;
     }
-    
     body::after {
-        letter-spacing: 60px;
-        font-size: 24px;
+        letter-spacing: 90px;
+        font-size: 22px;
+    }
+
+    .navbar-modern {
+        box-shadow: 0 0 18px rgba(15, 23, 42, 0.9);
     }
 }
 
-/* ========================
-   PUNISHMENT TYPE ICONS - VIANOČNÉ
-   ======================== */
-.punishments-page .fa-ban { 
-    color: var(--christmas-red); 
-    filter: drop-shadow(0 0 5px rgba(196, 30, 58, 0.5));
-}
-
-.punishments-page .fa-volume-mute { 
-    color: var(--christmas-gold); 
-    filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.5));
-}
-
-.punishments-page .fa-exclamation-triangle { 
-    color: var(--christmas-green); 
-    filter: drop-shadow(0 0 5px rgba(22, 91, 51, 0.5));
-}
-
-.punishments-page .fa-sign-out-alt { 
-    color: var(--christmas-silver); 
-}
-
-/* ========================
-   TABLE WRAPPER - VIANOČNÉ
-   ======================== */
-.punishments-page .table-responsive {
-    border-radius: var(--radius-lg);
-    box-shadow: 0 8px 30px rgba(196, 30, 58, 0.2);
-    overflow: hidden;
-    background: var(--card-bg);
-    border: 2px solid var(--christmas-gold);
-}
-
-.punishments-page .table {
-    margin-bottom: 0;
-    background: transparent;
-}
-
-.punishments-page .table thead {
-    background: linear-gradient(135deg, var(--christmas-red) 0%, var(--christmas-dark-red) 100%);
-}
-
-.punishments-page .table thead th {
-    background: transparent;
-    color: var(--christmas-white) !important;
-    border-bottom: 2px solid var(--christmas-gold);
-}
-
-.punishments-page .table tbody {
-    background: var(--card-bg);
-}
-
-.punishments-page .table tbody tr {
-    cursor: pointer;
-    transition: all var(--transition-fast);
-    background: transparent;
-}
-
-.punishments-page .table tbody tr:hover {
-    background: linear-gradient(90deg, rgba(196, 30, 58, 0.1) 0%, rgba(22, 91, 51, 0.1) 100%);
-    box-shadow: inset 3px 0 0 var(--christmas-gold);
-}
-
-.punishments-page .table tbody td {
-    background: transparent;
-    color: var(--text-primary) !important;
-    border-color: rgba(196, 30, 58, 0.1);
-}
-
-/* ========================
-   VIANOČNÉ DOPLNKOVÉ ANIMÁCIE
-   ======================== */
-@keyframes shine {
-    0% { background-position: -200% center; }
-    100% { background-position: 200% center; }
-}
-
-/* Lesklý efekt na tlačidlá */
-.pagination .btn:not(.disabled)::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-    transition: left 0.5s;
-}
-
-.pagination .btn:not(.disabled):hover::before {
-    left: 100%;
-}
-
-/* Jemný glow efekt na borders */
-.table-responsive,
-.mobile-punishment-card .card,
-.pagination-info {
-    animation: glow 3s ease-in-out infinite;
-}
-
-@keyframes glow {
-    0%, 100% { 
-        box-shadow: 0 0 5px rgba(255, 215, 0, 0.3);
-    }
-    50% { 
-        box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
-    }
-}
 ```

@@ -2,6 +2,9 @@ replace assets/css/pages/punishments.css
 
 _If you see question marks or incorrect symbols instead of snowflakes, you need to change your file to UTF-8 — that means **re-saving** it in UTF-8 format._
 
+need clear cache!
+
+demo: [https://mc.proserver.sk](https://mc.proserver.sk/)
 ``` * ============================================================================
  * LiteBansU 
  * ============================================================================

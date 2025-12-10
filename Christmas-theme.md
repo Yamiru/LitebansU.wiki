@@ -6,21 +6,11 @@ need clear cache!
 
 demo: [https://mc.proserver.sk](https://mc.proserver.sk/)
 ``` * ============================================================================
- * LiteBansU 
+ * LiteBansU – LED Winter Frost Theme
  * ============================================================================
- * 
- * Plugin Name:   LiteBansU
- * Description:   A modern, secure, and responsive web interface for LiteBans punishment management system.
- * Version:       3.5
- * Market URI:    https://builtbybit.com/resources/litebansu-litebans-website.69448/
- * Author URI:    https://yamiru.com
- * License:       MIT
- * License URI:   https://opensource.org/licenses/MIT
- * Repository:    https://github.com/Yamiru/LitebansU/
- * ============================================================================
+ * Čistá zimná LED téma s padaním vločiek, modrým UI a fixnutým modalom.
+ * ============================================================================ 
  */
-
-/* 🎄 Christmas Edition 🎄 */ 
 
 /* ==============================
    ROOT PREMENNÉ – LED FARBY
@@ -395,35 +385,6 @@ body::after {
     box-shadow: none !important;
 }
 
-/* ==============================
-   MODAL CLICK FIX – DÔLEŽITÉ
-   ============================== */
-
-/* Zrušenie vlastného z-indexu z layoutu,
-   ktorý prebil bootstrap modal stacking */
-.container,
-main {
-    z-index: auto !important;
-    position: relative !important;
-}
-
-/* Modal a backdrop nad všetkým */
-.modal-backdrop.show {
-    z-index: 99998 !important;
-}
-
-.modal {
-    z-index: 99999 !important;
-}
-
-.modal-dialog {
-    z-index: 100000 !important;
-}
-
-.modal-content {
-    position: relative;
-    z-index: 100001 !important;
-}
 
 /* ==============================
    RESPONSIVE DOĽADENIE
@@ -442,5 +403,153 @@ main {
         box-shadow: 0 0 18px rgba(15, 23, 42, 0.9);
     }
 }
+/* =========================================
+   ABSOLÚTNY FIX Z-INDEX KONFLIKTU
+   Reset stacking context pre layout vrstvu
+   ========================================= */
+
+main,
+.main-content,
+.container,
+.wrapper,
+.content,
+.page-wrapper {
+    position: static !important;
+    z-index: auto !important;
+}
+
+/* Backdrop nad všetkým */
+.modal-backdrop {
+    z-index: 99998 !important;
+}
+
+/* Modal nad backdropom */
+.modal {
+    z-index: 99999 !important;
+}
+
+/* Obsah modalu úplne navrchu */
+.modal-dialog,
+.modal-content {
+    z-index: 100000 !important;
+}
+/* =========================================
+   LITEBANSU – ADMIN MODAL FIX (FINAL)
+   ========================================= */
+
+/* Sneh + dekorácie vždy pod obsahom aj pod modalom */
+body::before,
+body::after,
+.hero-gradient::before,
+.hero-gradient::after,
+.main-content::before,
+.main-content::after,
+#snowfall-canvas,
+.snowflake,
+.snowfall-container {
+    z-index: 1 !important;
+    pointer-events: none !important;
+}
+
+/* Layout kontajnery nesmú mať vlastný stacking context nad modalom */
+body.theme-dark main,
+body.theme-dark .main-content,
+body.theme-dark .container,
+body.theme-dark .content-wrapper,
+body.theme-dark .page-wrapper {
+    position: static !important;
+    z-index: auto !important;
+}
+
+/* BACKDROP – ako v stats */
+.modal-backdrop {
+    background: radial-gradient(circle at 30% 20%, rgba(15,23,42,0.96), rgba(15,23,42,0.98)) !important;
+    opacity: 1 !important;
+    backdrop-filter: blur(4px);
+    z-index: 1050 !important;
+}
+
+/* MODAL nad backdropom */
+.modal {
+    z-index: 1060 !important;
+    position: fixed !important;
+    inset: 0;
+    display: flex !important;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 80px;
+    pointer-events: none; /* eventy idú na dialog/content */
+}
+
+/* Dialóg + obsah – klikateľné */
+.modal-dialog {
+    pointer-events: auto;
+    max-width: 600px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.modal-content {
+    background: radial-gradient(circle at top left, #020617, #020617) !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(148, 163, 184, 0.45) !important;
+    box-shadow:
+        0 24px 60px rgba(15, 23, 42, 0.95),
+        0 0 25px rgba(125, 210, 255, 0.35);
+    color: #e5f1ff !important;
+}
+
+/* Hlavička a päta – rovnaký štýl ako stats modal */
+.modal-header,
+.modal-footer {
+    border-color: rgba(30, 64, 175, 0.55) !important;
+    background: rgba(15, 23, 42, 0.98);
+}
+
+.modal-title {
+    color: #e5f1ff !important;
+    font-weight: 600;
+}
+
+/* Polia vo formulári */
+.modal-content .form-control,
+.modal-content input[type="text"],
+.modal-content textarea,
+.modal-content select {
+    background: rgba(15, 23, 42, 0.95) !important;
+    border: 1px solid rgba(148, 163, 184, 0.5) !important;
+    color: #e5f1ff !important;
+}
+
+/* Tlačidlá v modale – použi LED tlačidlá z témy */
+.modal-content .btn-primary,
+.modal-content .btn-success,
+.modal-content .btn-warning,
+.modal-content .btn-danger {
+    background: linear-gradient(135deg, var(--led-blue), var(--led-blue-dark)) !important;
+    border: none !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+    box-shadow: 0 0 14px var(--led-glow);
+    font-weight: 600;
+}
+
+.modal-content .btn-secondary,
+.modal-content .btn-outline-secondary {
+    background: rgba(15, 23, 42, 0.9) !important;
+    border: 1px solid rgba(148, 163, 184, 0.8) !important;
+    color: #e5f1ff !important;
+}
+
+/* Mobil – nech modal nie je nalepený na kraji */
+@media (max-width: 768px) {
+    .modal {
+        padding-top: 40px;
+    }
+    .modal-dialog {
+        margin: 0 10px;
+    }
+}
+
 
 ```

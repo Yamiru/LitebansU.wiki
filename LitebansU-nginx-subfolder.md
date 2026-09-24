@@ -1,116 +1,159 @@
-This example shows a fully functional website with LiteBans running as a subdirectory, meaning the site is accessible at **yamiru.com/litebansU**.
-Everything is configured purely on Nginx.
+# LitebansU nginx subfolder
 
-After uploading it to your own domain, you naturally need to replace all domain names and paths with your own domain and subfolder.
-Once everything is set, restart Nginx for the changes to take effect.
+This example shows a working website with LiteBans running as a subdirectory, so the panel is available at
+**example.com/litebansU**. Everything is configured purely in nginx.
 
+After you copy it to your own server, replace the domain names, paths and the PHP socket with your own,
+and use your own name for the subfolder. Once everything is set, reload nginx so the changes take effect.
 
+For a panel on its own domain, see [Installation LitebansU NGINX server](Installation-LitebansU-NGINX-server.md).
+
+## The site
+
+The panel files go to `/var/www/example.com/public/litebansU`, inside the root of the main site. Don't use
+`alias`, it makes the PHP paths hard to get right. In `.env` set:
 
 ```
+SITE_URL=https://example.com/litebansU
+```
 
+The panel finds its subfolder by itself, so nothing else has to change.
+
+nginx ignores `.htaccess`, so the blocks that return 404 for the private folders are needed here.
+`demos/data/` holds the private evidence files.
+
+```nginx
 # =========================================================
-# yamiru.com – main site + LiteBansU (/litebansU)
+# example.com: main site + LiteBansU (/litebansU)
 # =========================================================
 
-# ---------------------------------------------------------
-# HTTP › HTTPS
-# ---------------------------------------------------------
+# HTTP to HTTPS
 server {
     listen 80;
     listen [::]:80;
-    server_name yamiru.com www.yamiru.com;
-    return 301 https://yamiru.com$request_uri;
+    server_name example.com www.example.com;
+    return 301 https://example.com$request_uri;
 }
 
-# ---------------------------------------------------------
-# HTTPS – canonical host
-# ---------------------------------------------------------
+# www to non-www
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
     http2 on;
+    server_name www.example.com;
 
-    server_name yamiru.com www.yamiru.com;
+    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
 
-    # redirect www › non-www
-    if ($host != "yamiru.com") {
-        return 301 https://yamiru.com$request_uri;
-    }
+    return 301 https://example.com$request_uri;
+}
 
-    # -----------------------------------------------------
-    # Paths
-    # -----------------------------------------------------
-    root /var/www/yamiru.com/public;
+# HTTPS, canonical host
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name example.com;
+
+    root /var/www/example.com/public;
     index index.php;
+    charset utf-8;
+    server_tokens off;
 
-    access_log /var/www/yamiru.com/logs/access.log;
-    error_log  /var/www/yamiru.com/logs/error.log;
+    access_log /var/www/example.com/logs/access.log;
+    error_log  /var/www/example.com/logs/error.log;
 
-    ssl_certificate     /etc/letsencrypt/live/yamiru.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/yamiru.com/privkey.pem;
+    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
 
-    # -----------------------------------------------------
-    # Security headers
-    # -----------------------------------------------------
+    # evidence videos and demos can be up to 500 MB
+    client_max_body_size 512m;
+
     add_header X-Content-Type-Options "nosniff" always;
     add_header X-Frame-Options "DENY" always;
-    add_header X-XSS-Protection "1; mode=block" always;
     add_header Referrer-Policy "same-origin" always;
-    add_header X-Robots-Tag "none" always;
-    add_header Content-Security-Policy "frame-ancestors 'self'" always;
 
-    charset utf-8;
-
-    # -----------------------------------------------------
-    # Main website
-    # -----------------------------------------------------
-    location / {
-        limit_req zone=perip burst=20 nodelay;
-        try_files $uri $uri/ /index.php?$query_string;
+    # hidden files (.env, .git, .ht*)
+    location ~ /\.(?!well-known) {
+        return 404;
     }
 
-    # =====================================================
-    # LiteBansU – /litebansU (subdirectory)
-    # =====================================================
-    location /litebansU {
-        index index.php;
-        charset utf-8;
+    # LiteBansU: private folders and files
+    location ~ ^/litebansU/(config|core|controllers|templates|lang|data|logs)(/|$) { return 404; }
+    location ^~ /litebansU/demos/data/                                             { return 404; }
+    location ~* ^/litebansU/.*\.(env|ini|log|sql|bak|dat|key|lock)$                { return 404; }
+    location ~ ^/litebansU/(hash|install)\.php$                                    { return 404; }
 
-        # block sensitive directories
-        location ^~ /litebansU/config/       { deny all; }
-        location ^~ /litebansU/core/         { deny all; }
-        location ^~ /litebansU/controllers/ { deny all; }
-        location ^~ /litebansU/templates/   { deny all; }
-        location ^~ /litebansU/lang/         { deny all; }
-        location ^~ /litebansU/data/         { deny all; }
+    # LiteBansU: generated by the app, even if a static copy exists
+    location ~ ^/litebansU/(robots\.txt|llms\.txt|sitemap\.xml|agent\.json)$ {
+        rewrite ^ /litebansU/index.php last;
+    }
 
+    # LiteBansU: static files
+    location ~* ^/litebansU/.+\.(?:css|js|png|jpe?g|gif|webp|svg|ico|woff2?)$ {
+        expires 30d;
+        access_log off;
+        add_header Cache-Control "public";
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
+    # LiteBansU: everything else goes to the app
+    location /litebansU/ {
         try_files $uri $uri/ /litebansU/index.php?$query_string;
     }
 
-    # -----------------------------------------------------
-    # PHP handler – GLOBAL (main + LiteBansU)
-    # -----------------------------------------------------
+    # Main website
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    # PHP handler, global (main site + LiteBansU)
     location ~ \.php$ {
-        limit_req zone=perip burst=20 nodelay;
-
+        try_files $uri =404;
         include fastcgi_params;
-        fastcgi_pass unix:/run/php/php-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
         fastcgi_index index.php;
-
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_read_timeout 300;
 
         fastcgi_param PHP_VALUE "
-            upload_max_filesize=100M
-            post_max_size=100M
-            max_execution_time=120
+            upload_max_filesize=512M
+            post_max_size=512M
+            max_execution_time=300
         ";
     }
-
-    # -----------------------------------------------------
-    # Block hidden files (.env, .git, .ht*)
-    # -----------------------------------------------------
-    location ~ /\.(?!well-known).* {
-        deny all;
-    }
 }
+```
+
+If your site already has a server block, copy only the `litebansU` blocks into it. Keep them above the
+generic `location ~ \.php$`, because nginx uses the first regex that matches.
+
+## Permissions and PHP modules
+
+Do the same as steps 5 and 7 of the
+[Installation Guide](Installation-LitebansU-NGINX-server.md): install the PHP modules and give PHP write
+access to `data/`, `demos/data/` and `logs/`, here inside `litebansU/`.
+
+## robots.txt
+
+Search engines only read the robots.txt at the root of the domain, so it has to point at the sitemap of the
+subfolder. Add this line to the robots.txt of `example.com`:
+
+```
+Sitemap: https://example.com/litebansU/sitemap.xml
+```
+
+## Check That It Works
+
+The first four commands must print 404.
+
+```bash
+curl -sI https://example.com/litebansU/data/users.dat             | head -1
+curl -sI https://example.com/litebansU/demos/data/staff_notes.php | head -1
+curl -sI https://example.com/litebansU/config/app.php            | head -1
+curl -sI https://example.com/litebansU/.env                      | head -1
+
+curl -sI https://example.com/litebansU/privacy | head -1
+curl -s  https://example.com/litebansU/sitemap.xml | head -5
 ```

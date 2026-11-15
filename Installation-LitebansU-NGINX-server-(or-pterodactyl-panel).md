@@ -1,26 +1,69 @@
-# Installation Guide: LiteBans Web Panel (NGINX or Pterodactyl Panel)
+# Install LitebansU with nginx
 
-This guide sets up the LiteBans web panel on its own domain or subdomain, on an NGINX server (or a
-Pterodactyl panel) with PHP and SSL. The menu items and all links work with the rewrite, so they stay
-SEO-ready.
+This page shows how to put LitebansU on its own web address, like `https://litebans.example.com`. You copy a few
+commands and change a few names. That is all.
 
-If you want the panel in a subfolder of a site you already have, use the
-[nginx subfolder](LitebansU-nginx-subfolder.md) page. For Apache there is a
-[separate page](LitebansU-apache.md).
+Other pages:
+- LitebansU inside a folder of another site: [nginx subfolder](LitebansU-nginx-subfolder.md)
+- Apache instead of nginx: [Apache](LitebansU-apache.md)
+- Changing how the site looks: [Templates](LitebansU-templates.md)
 
-## 1. Create NGINX Configuration
+Where you see `litebans.example.com`, write your own address. Where you see `8.3`, write your PHP version.
 
-Create a configuration file at `/etc/nginx/sites-available/litebans.conf` and replace these placeholders
-with your own values:
+## What you need
 
-- `server_name`: e.g. `litebans.example.com`
-- `root`: e.g. `/var/www/litebans`
-- `fastcgi_pass`: it has to match your PHP version, so change `php8.3-fpm.sock` if you run another one
+- A Linux server (Ubuntu or Debian) with nginx.
+- A domain name that you control.
+- The database that the LiteBans plugin uses: its host, name, user and password.
 
-nginx ignores `.htaccess`, so the `location` blocks that return 404 for the private folders are needed.
-`demos/data/` holds the private evidence files, so keep them.
+## Step 1: Install PHP
 
-### NGINX Config: `/etc/nginx/sites-available/litebans.conf`
+LitebansU runs on PHP. Copy these two lines into the terminal.
+
+```bash
+sudo apt update
+sudo apt install php8.3-fpm php8.3-mysql php8.3-mbstring php8.3-intl php8.3-gd php8.3-curl php8.3-xml php8.3-zip unzip
+```
+
+Now ask PHP if it can make WebP pictures. The site needs this for evidence screenshots.
+
+```bash
+php -r "var_dump(function_exists('imagewebp'));"
+```
+
+You want to see `bool(true)`. If you see `bool(false)`, install `php-gd` for your PHP version.
+
+## Step 2: Copy the files
+
+This makes a folder for the site, unpacks it, and lets the web server save files in the folders it needs.
+
+```bash
+sudo mkdir -p /var/www/litebans
+sudo unzip LitebansU.zip -d /var/www/litebans
+cd /var/www/litebans
+sudo mkdir -p data/avatars demos/data logs site-templates
+sudo chown -R www-data:www-data data demos/data logs site-templates
+sudo chmod -R u+rwX,g-rwx,o-rwx data demos/data logs site-templates
+```
+
+`www-data` is the account the web server uses on Ubuntu and Debian. On some systems it is called `nginx`.
+
+## Step 3: Make the nginx file
+
+Open a new file:
+
+```bash
+sudo nano /etc/nginx/sites-available/litebans.conf
+```
+
+Paste the text below. Then change these three things:
+- `server_name`: your address (it is there twice).
+- `root`: the folder from Step 2.
+- `php8.3-fpm.sock`: type `ls /run/php/` to see the right name.
+
+Do not delete the blocks at the top that return 404. They hide your private files. nginx does not read the
+`.htaccess` file that comes with the site, so these blocks do that job. Only three PHP files may run:
+`index.php`, `assets/bundle.php` and `demos/case-evidence.php`.
 
 ```nginx
 server {
@@ -47,8 +90,7 @@ server {
     ssl_certificate     /etc/letsencrypt/live/litebans.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/litebans.example.com/privkey.pem;
 
-    # evidence videos and demos can be up to 500 MB
-    client_max_body_size 512m;
+    client_max_body_size 32m;
 
     add_header X-Content-Type-Options nosniff always;
     add_header X-Frame-Options "DENY" always;
@@ -62,19 +104,53 @@ server {
     gzip_types text/plain text/css text/xml application/javascript application/json
                application/xml image/svg+xml;
 
-    # private folders and files, keep these above the php block
-    location ~ ^/(config|core|controllers|templates|lang|data|logs)(/|$) { return 404; }
-    location ^~ /demos/data/                                             { return 404; }
-    location ~ /\.(?!well-known)                                         { return 404; }
-    location ~* \.(env|ini|log|sql|bak|dat|key|lock)$                    { return 404; }
-    location ~ ^/(hash|install)\.php$                                    { return 404; }
+    location ~ ^/(config|core|controllers|templates|lang|data|logs|nginx)(/|$) { return 404; }
+    location ^~ /demos/data/                                                   { return 404; }
+    location ~ /\.(?!well-known)                                               { return 404; }
+    location ~* \.(env|ini|log|sql|bak|dat|key|lock|md)$                       { return 404; }
+    location ~ ^/(hash|install)\.php$                                          { return 404; }
 
-    # generated by the app, even if a static copy of the file exists
     location ~ ^/(robots\.txt|llms\.txt|sitemap\.xml|agent\.json)$ {
         rewrite ^ /index.php last;
     }
 
-    location ~* \.(?:css|js|png|jpe?g|gif|webp|svg|ico|woff2?)$ {
+    location = /index.php {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param SCRIPT_NAME $fastcgi_script_name;
+        fastcgi_read_timeout 300;
+    }
+
+    location = /assets/bundle.php {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param SCRIPT_NAME $fastcgi_script_name;
+    }
+
+    location = /demos/case-evidence.php {
+        client_max_body_size 512m;
+        client_body_timeout 600s;
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param SCRIPT_NAME $fastcgi_script_name;
+        fastcgi_param PHP_VALUE "upload_max_filesize=512M
+post_max_size=512M
+max_execution_time=600
+memory_limit=512M";
+        fastcgi_read_timeout 600s;
+        fastcgi_max_temp_file_size 0;
+    }
+
+    location ~ \.php$ { return 404; }
+
+    location ^~ /avatar/ {
+        rewrite ^ /index.php last;
+    }
+
+    location ~* \.(?:css|js|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf)$ {
         expires 30d;
         access_log off;
         add_header Cache-Control "public";
@@ -83,120 +159,107 @@ server {
     }
 
     location / {
-        try_files $uri $uri/ /index.php?$query_string;
-    }
-
-    location ~ \.php$ {
-        try_files $uri =404;
-        include fastcgi_params;
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
-        fastcgi_index index.php;
-        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-        fastcgi_param SCRIPT_NAME $fastcgi_script_name;
-        fastcgi_read_timeout 300;
+        rewrite ^ /index.php last;
     }
 }
 ```
 
-## 2. Update DNS Records
+Two of these blocks are easy to miss:
+- `/avatar/` shows player heads. Without it the heads are broken pictures.
+- `case-evidence.php` takes uploads of big files, up to 500 MB. That is why it has bigger limits.
 
-Point your litebans subdomain to your server's IP address:
+## Step 4: Point your domain to the server
 
-Record Type: A
-Name: litebans
-Value: XX.XX.XX.XX (your server IP)
+Open the place where you manage your domain (the DNS settings). Add one new record:
 
-DNS propagation may take 30 minutes to 24 hours.
+- Type: A
+- Name: `litebans` (or the name you picked)
+- Value: the IP address of your server
 
-## 3. Secure with SSL/TLS Certificate
+It can take from a few minutes to a day to work.
 
-Enable HTTPS with one of these:
+## Step 5: Get the padlock (HTTPS)
 
-Option A: Let's Encrypt (Certbot)
+Let's Encrypt gives you a free certificate. Nginx must be off for a moment while you get it.
 
 ```bash
-sudo certbot --nginx -d litebans.example.com
+sudo apt install certbot
+sudo systemctl stop nginx
+sudo certbot certonly --standalone -d litebans.example.com \
+  --pre-hook "systemctl stop nginx" --post-hook "systemctl start nginx"
+sudo systemctl start nginx
 ```
 
-Option B: Cloudflare
+If you use Cloudflare, you can skip this. Turn on the orange cloud and use its SSL instead.
 
-Proxy the subdomain (orange cloud enabled) and use Universal SSL under the SSL/TLS settings. If you use
-Cloudflare, also read the note about visitor addresses at the bottom of this page.
-
-## 4. Enable the Site in NGINX
+## Step 6: Turn the site on
 
 ```bash
 sudo ln -s /etc/nginx/sites-available/litebans.conf /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
+sudo nginx -t
+sudo systemctl reload nginx
 ```
 
-## 5. Install Required PHP Modules
+`nginx -t` only checks the file. You should see "syntax is ok". If you see an error, it tells you the line.
 
-You need PHP 8.0 or newer. If you're using PHP 8.3, use the commands as they are. For another version
-replace `8.3` in all of them.
+## Step 7: Fill in the settings
+
+The settings are in a file called `.env`. There are two ways to make it.
+
+Easy way: open `https://litebans.example.com/install.php` and answer the questions. Copy the text you get into a
+new file named `.env` in the site folder.
+
+By hand:
 
 ```bash
-sudo apt update
-sudo apt install php8.3-fpm php8.3-mysql php8.3-mbstring php8.3-intl php8.3-gd php8.3-curl php8.3-xml
+cd /var/www/litebans
+sudo cp .env_example_clean .env
+sudo nano .env
 ```
 
-`php-gd` has to come with WebP support (the Debian and Ubuntu packages do). The panel converts uploaded
-evidence images to WebP with it. If you also install `ffmpeg`, uploaded videos are re-encoded to a smaller
-MP4 in the background. That works only when PHP may call `exec()`, otherwise the original is kept.
+The lines that matter:
 
-Evidence uploads can be big, so raise the PHP limits in `php.ini` or in your FPM pool. The `.user.ini` in
-the `demos` folder already does it for PHP-FPM.
+- `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`: the LiteBans database.
+- `SITE_URL=https://litebans.example.com`: the address of your site.
+- `ADMIN_PASSWORD`: your admin password, turned into a code. Open `https://litebans.example.com/hash.php`, type a
+  password, and paste the long text that starts with `$2y$`.
+- `TEMPLATE=default`: how the site looks. Choose `default`, `bulma` or `frost`.
+- `AVATAR_CACHE=false`: set it to `true` if you want the site to keep its own copy of player heads.
+- `TRUSTED_PROXIES=`: leave it empty, unless you use Cloudflare (see the end of this page).
 
-```ini
-upload_max_filesize = 512M
-post_max_size       = 512M
-max_execution_time  = 300
-memory_limit        = 256M
-```
+Open the site. You should see your bans on the front page.
 
-## 6. Restart Services
+## Step 8: Delete two files
+
+Do this now. Anyone could use these files to change your settings.
 
 ```bash
-sudo systemctl restart php8.3-fpm
-sudo systemctl restart nginx
+sudo rm /var/www/litebans/install.php /var/www/litebans/hash.php
 ```
 
-## 7. Upload Files & Configure Environment
+## Step 9: Check that private files are hidden
 
-1. Upload the LiteBans web files to your web root (e.g. `/var/www/litebans`).
-2. Give PHP write access to the folders where the panel keeps its data:
-
-   ```bash
-   sudo chown -R www-data:www-data /var/www/litebans/data /var/www/litebans/demos/data /var/www/litebans/logs
-   sudo chmod -R u+rwX,g-rwx,o-rwx /var/www/litebans/data /var/www/litebans/demos/data /var/www/litebans/logs
-   ```
-
-   If `data/` is not writable, Google and Discord sign-in stay off on purpose and the login page tells you
-   why. Nobody can become admin by accident.
-3. Edit the `.env` file with your database and site settings, or open `https://litebans.example.com/install.php`.
-   Set `SITE_URL=https://litebans.example.com`.
-4. Visit `https://litebans.example.com` in your browser and confirm the site loads and connects to the
-   database.
-5. Delete `install.php` and `hash.php`.
-
-## 8. Check That It Works
-
-The first four commands must print 404. If one prints 200, the private rules from step 1 are missing.
+Run these four lines. Each must show `404`. If one shows `200`, go back to Step 3.
 
 ```bash
 curl -sI https://litebans.example.com/data/users.dat             | head -1
 curl -sI https://litebans.example.com/demos/data/staff_notes.php | head -1
-curl -sI https://litebans.example.com/config/app.php            | head -1
-curl -sI https://litebans.example.com/.env                      | head -1
-
-curl -s https://litebans.example.com/robots.txt | grep -i sitemap
-curl -sI https://litebans.example.com/privacy | head -1
+curl -sI https://litebans.example.com/config/app.php             | head -1
+curl -sI https://litebans.example.com/.env                       | head -1
 ```
 
-The robots.txt line has to show your own domain.
+## If you use Cloudflare
 
-Behind Cloudflare or another proxy, nginx sees the proxy's address for every visitor. Add the proxy ranges
-(Cloudflare publishes them at https://www.cloudflare.com/ips/) as `set_real_ip_from ...;` lines and put
-`real_ip_header CF-Connecting-IP;` once in the `http { }` block.
+Behind Cloudflare, nginx sees Cloudflare's address for every visitor. Tell it the truth in two places:
 
-✅ Done! Your LiteBans panel is now live and secure.
+1. In nginx, add a `set_real_ip_from ...;` line for each Cloudflare address (the list is at
+   https://www.cloudflare.com/ips/). Add `real_ip_header CF-Connecting-IP;` once inside the `http { }` block.
+2. In `.env`, write the same addresses after `TRUSTED_PROXIES=`, separated by commas.
+
+## If something does not work
+
+- Blank page or error 500: run `sudo tail -n 30 /var/log/nginx/litebans.error.log` and read the last lines.
+- No colors or pictures: press Ctrl and F5 in the browser.
+- Broken player heads: the `/avatar/` block from Step 3 is missing.
+- Uploads fail: the `case-evidence.php` block from Step 3 is missing.
+- Settings do not save: run the `chown` line from Step 2 again.

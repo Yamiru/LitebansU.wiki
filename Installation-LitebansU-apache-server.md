@@ -1,32 +1,48 @@
-# LitebansU Apache
+# Install LitebansU with Apache
 
-This guide sets up LiteBans web panel on Apache 2.4, on its own domain or in a subfolder of a site you
-already have. The `.htaccess` that comes with the panel does the routing, hides the private folders and sets
-the caching, so you don't need any extra rules as long as Apache is allowed to read it.
+Apache is the easy one. The site comes with a file called `.htaccess`, and Apache reads it by itself. That file
+sends each page to the right place and hides the private files. You only need to tell Apache that it may read it.
 
-For nginx, see the [Installation Guide](Installation-LitebansU-NGINX-server.md) and the
-[subfolder page](LitebansU-nginx-subfolder.md).
+Other pages:
+- nginx: [Install LitebansU with nginx](Installation-LitebansU-NGINX-server.md)
+- nginx in a folder: [nginx subfolder](LitebansU-nginx-subfolder.md)
+- Changing how the site looks: [Templates](LitebansU-templates.md)
 
-## 1. Enable Modules and Install PHP
+Where you see `litebans.example.com`, write your own address. Where you see `8.3`, write your PHP version.
+
+## Step 1: Install PHP and switch on the Apache parts
 
 ```bash
 sudo a2enmod rewrite headers expires deflate
 sudo apt update
-sudo apt install php8.3 php8.3-mysql php8.3-mbstring php8.3-intl php8.3-gd php8.3-curl php8.3-xml libapache2-mod-php8.3
+sudo apt install php8.4 php8.4-mysql php8.4-mbstring php8.4-intl php8.4-gd php8.4-curl php8.4-xml php8.4-zip libapache2-mod-php8.4 unzip
 sudo systemctl reload apache2
 ```
 
-You need PHP 8.0 or newer. For another version replace `8.3` in the commands. With PHP-FPM install
-`php8.3-fpm` instead of the Apache module and enable `proxy_fcgi` and `setenvif`.
+Check that PHP can make WebP pictures:
 
-`php-gd` has to come with WebP support (the Debian and Ubuntu packages do). The panel converts uploaded
-evidence images to WebP with it. If you also install `ffmpeg`, uploaded videos are re-encoded to a smaller
-MP4 in the background. That works only when PHP may call `exec()`, otherwise the original is kept.
+```bash
+php -r "var_dump(function_exists('imagewebp'));"
+```
 
-## 2. Own Domain
+You want to see `bool(true)`.
 
-Create `/etc/apache2/sites-available/litebans.conf`. Replace `litebans.example.com` and the paths with
-your own.
+## Step 2: Copy the files and set permissions
+
+```bash
+sudo mkdir -p /var/www/litebans
+sudo unzip LitebansU.zip -d /var/www/litebans
+cd /var/www/litebans
+sudo mkdir -p data/avatars demos/data logs site-templates
+sudo chown -R www-data:www-data data demos/data logs site-templates
+sudo chmod -R u+rwX,g-rwx,o-rwx data demos/data logs site-templates
+```
+
+`www-data` is the account Apache uses on Ubuntu and Debian. The site saves its own files in these folders.
+
+## Step 3: Own domain
+
+Make the file `/etc/apache2/sites-available/litebans.conf` and put this in it. Change the address and the folders.
 
 ```apache
 <VirtualHost *:80>
@@ -52,18 +68,28 @@ your own.
 </VirtualHost>
 ```
 
-Point the DNS record of the subdomain at your server, then get the certificate and enable the site:
+`AllowOverride All` is the important line. It lets Apache read `.htaccess`.
+
+Now point your domain to the server. In your DNS settings, add an A record with the IP address of your server.
+Then get the free certificate and turn the site on:
 
 ```bash
-sudo certbot --apache -d litebans.example.com
+sudo apt install certbot
+sudo systemctl stop apache2
+sudo certbot certonly --standalone -d litebans.example.com \
+  --pre-hook "systemctl stop apache2" --post-hook "systemctl start apache2"
+sudo a2enmod ssl
 sudo a2ensite litebans
-sudo apachectl configtest && sudo systemctl reload apache2
+sudo apachectl configtest
+sudo systemctl start apache2
 ```
 
-## 3. Subfolder
+`apachectl configtest` only checks the file. You want to see `Syntax OK`.
 
-To run the panel at `example.com/litebansU`, upload the files to `/var/www/example/litebansU` and allow
-`.htaccess` for that folder inside the virtual host of your site:
+## Step 3b: Or in a folder of another site
+
+If you want `example.com/litebansU`, copy the files to `/var/www/example/litebansU`. Then add this to your site's
+virtual host:
 
 ```apache
 <Directory /var/www/example/litebansU>
@@ -72,55 +98,57 @@ To run the panel at `example.com/litebansU`, upload the files to `/var/www/examp
 </Directory>
 ```
 
-Nothing in `.htaccess` has to change. In `.env` set `SITE_URL=https://example.com/litebansU`.
+In `.env`, write the address with the folder at the end:
 
-Search engines only read the robots.txt at the root of the domain, so add the sitemap of the subfolder to
-the robots.txt of `example.com`:
+```
+SITE_URL=https://example.com/litebansU
+```
+
+Add this line to the `robots.txt` of `example.com`, so search engines find the sitemap:
 
 ```
 Sitemap: https://example.com/litebansU/sitemap.xml
 ```
 
-If only the home page loads and every other page gives a 404, `AllowOverride All` is missing.
+If only the front page works and all other pages say "not found", `AllowOverride All` is missing.
 
-## 4. PHP Upload Limits
+## Step 4: Upload size for evidence
 
-Evidence uploads can be up to 500 MB. With mod_php the `.htaccess` in the `demos` folder sets the limits.
-With PHP-FPM or FastCGI they come from `demos/.user.ini`. If your host ignores both, set them in
-`php.ini`:
+Evidence files can be up to 500 MB. With the Apache PHP module, the file `demos/.htaccess` sets the limits for you.
+With PHP-FPM that file does not work. Then put these lines in `php.ini` and restart PHP:
 
 ```ini
 upload_max_filesize = 512M
 post_max_size       = 512M
-max_execution_time  = 300
-memory_limit        = 256M
+max_execution_time  = 600
+memory_limit        = 512M
 ```
 
-## 5. Permissions
+## Step 5: Fill in the settings and clean up
 
-Give the web server user write access to the folders where the panel keeps its data:
+1. Fill in the `.env` file, or open `https://litebans.example.com/install.php` and let the installer do it. The nginx
+   page explains each line in its Step 7.
+2. Open the site. You should see your bans on the front page.
+3. Delete `install.php` and `hash.php`. Anyone could use them to change your settings.
 
-```bash
-sudo chown -R www-data:www-data data demos/data logs
-sudo chmod -R u+rwX,g-rwx,o-rwx data demos/data logs
-```
-
-If `data/` is not writable, Google and Discord sign-in stay off on purpose and the login page tells you
-why. Nobody can become admin by accident.
-
-## 6. Upload Files & Configure Environment
-
-1. Upload the LiteBans web files to your web root.
-2. Edit the `.env` file with your database and site settings, or open `https://litebans.example.com/install.php`.
-3. Visit the site in your browser and confirm it loads and connects to the database.
-4. Delete `install.php` and `hash.php`.
-5. Check that the private folders are blocked. None of these may print 200:
+   ```bash
+   sudo rm /var/www/litebans/install.php /var/www/litebans/hash.php
+   ```
+4. Check that private files are hidden. Each line must show `403` or `404`, never `200`:
 
    ```bash
    curl -sI https://litebans.example.com/data/users.dat             | head -1
    curl -sI https://litebans.example.com/demos/data/staff_notes.php | head -1
-   curl -sI https://litebans.example.com/config/app.php            | head -1
-   curl -sI https://litebans.example.com/.env                      | head -1
+   curl -sI https://litebans.example.com/config/app.php             | head -1
+   curl -sI https://litebans.example.com/.env                       | head -1
    ```
 
-✅ Done! Your LiteBans panel is now live and secure.
+If you use Cloudflare, write its addresses after `TRUSTED_PROXIES=` in `.env`, separated by commas. Without that,
+the site sees only Cloudflare's address and cannot tell visitors apart.
+
+## If something does not work
+
+- Only the front page works: `AllowOverride All` is missing.
+- Error 500: run `sudo tail -n 30 /var/log/apache2/litebans.error.log`.
+- Settings do not save: run the `chown` line from Step 2 again.
+- Uploads fail: see Step 4.

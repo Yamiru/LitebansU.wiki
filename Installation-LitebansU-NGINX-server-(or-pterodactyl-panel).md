@@ -8,7 +8,7 @@ Other pages:
 - Apache instead of nginx: [Apache](LitebansU-apache.md)
 - Changing how the site looks: [Templates](LitebansU-templates.md)
 
-Where you see `litebans.example.com`, write your own address. Where you see `8.3`, write your PHP version.
+Where you see `litebans.example.com`, write your own address. Where you see `8.4`, write your PHP version.
 
 ## What you need
 
@@ -22,7 +22,7 @@ LitebansU runs on PHP. Copy these two lines into the terminal.
 
 ```bash
 sudo apt update
-sudo apt install php8.3-fpm php8.3-mysql php8.3-mbstring php8.3-intl php8.3-gd php8.3-curl php8.3-xml php8.3-zip unzip
+sudo apt install php8.4-fpm php8.4-mysql php8.4-mbstring php8.4-intl php8.4-gd php8.4-curl php8.4-xml php8.4-zip unzip
 ```
 
 Now ask PHP if it can make WebP pictures. The site needs this for evidence screenshots.
@@ -116,7 +116,7 @@ server {
 
     location = /index.php {
         include fastcgi_params;
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         fastcgi_param SCRIPT_NAME $fastcgi_script_name;
         fastcgi_read_timeout 300;
@@ -124,7 +124,7 @@ server {
 
     location = /assets/bundle.php {
         include fastcgi_params;
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         fastcgi_param SCRIPT_NAME $fastcgi_script_name;
     }
@@ -133,7 +133,7 @@ server {
         client_max_body_size 512m;
         client_body_timeout 600s;
         include fastcgi_params;
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         fastcgi_param SCRIPT_NAME $fastcgi_script_name;
         fastcgi_param PHP_VALUE "upload_max_filesize=512M

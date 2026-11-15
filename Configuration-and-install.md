@@ -4,142 +4,178 @@ $${\color{red}2.}$$ Use the https://yoursite/install.php wizard or manually crea
 
 $${\color{red}3.}$$ .env file example:
 ```
-# Database Configuration
+# LitebansU environment file
+# Copy this to .env and fill in your own values, or use /install.php instead.
+
+# ============================================================
+# Database (required) — the same database your LiteBans plugin writes to
+# ============================================================
 DB_HOST=localhost
 DB_PORT=3306
-DB_NAME=
-DB_USER=
+DB_NAME=litebans
+DB_USER=root
 DB_PASS=
 DB_DRIVER=mysql
 TABLE_PREFIX=litebans_
 
-# Site Configuration
+# ============================================================
+# Site
+# ============================================================
 SITE_NAME=LiteBansU
-FOOTER_SITE_NAME=
-ITEMS_PER_PAGE=100
+FOOTER_SITE_NAME=YourSite
+SITE_URL=https://yoursite.com
+SITE_DESCRIPTION=Public interface for viewing server punishments and bans
 TIMEZONE=UTC
 DATE_FORMAT=Y-m-d H:i:s
-BASE_URL=
-
-# Avatar Configuration
-AVATAR_PROVIDER=crafatar
-AVATAR_URL=https://crafatar.com/avatars/{{uuid}}?size=64&overlay=true
-AVATAR_URL_OFFLINE=https://cravatar.eu/avatar/{{name}}/64
-
-# Default Settings
+ITEMS_PER_PAGE=20
+# dark or light (visitors can switch it themselves)
 DEFAULT_THEME=dark
 DEFAULT_LANGUAGE=en
-SHOW_PLAYER_UUID=false
 
-# Debug Mode
-DEBUG=false
-LOG_ERRORS=false
-ERROR_LOG_PATH=logs/error.log
-
-# Security
-SESSION_LIFETIME=3600
-RATE_LIMIT_REQUESTS=60
-RATE_LIMIT_WINDOW=3600
-
-# Admin Configuration
+# ============================================================
+# Admin login
+# ============================================================
 ADMIN_ENABLED=true
+# Generate this hash at /hash.php, then delete that file
 ADMIN_PASSWORD=
-
-# Allow password login
 ALLOW_PASSWORD_LOGIN=true
 
-# Google OAuth Configuration
+# Require every page to be signed in to view (private server)
+REQUIRE_LOGIN=false
+
+# ============================================================
+# Google sign-in (optional)
+# Console: https://console.cloud.google.com/
+# Redirect URI: https://yoursite.com/admin/oauth-callback
+# ============================================================
 GOOGLE_AUTH_ENABLED=false
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 
-# Discord OAuth Configuration
+# ============================================================
+# Discord sign-in (optional)
+# Portal: https://discord.com/developers/applications
+# Redirect URI: https://yoursite.com/admin/oauth-callback?provider=discord
+# Scopes needed: identify, email
+# ============================================================
 DISCORD_AUTH_ENABLED=false
 DISCORD_CLIENT_ID=
 DISCORD_CLIENT_SECRET=
 
-# Contact Configuration
-PROTEST_DISCORD=
-PROTEST_EMAIL=
-PROTEST_FORUM=
+# ============================================================
+# Avatars
+# Online (premium) players are looked up by UUID; offline (cracked)
+# players don't have one Crafatar can resolve, so they're looked up by name.
+# ============================================================
+AVATAR_URL=https://crafatar.com/avatars/{uuid}?size=64&overlay=true
+AVATAR_URL_OFFLINE=https://cravatar.eu/avatar/{name}/64
+# true = download each head once, convert it to WebP and serve it from this site (folder data/avatars/,
+# needs PHP GD with WebP). false = visitors load heads straight from the URLs above.
+# The admin panel (Settings > Avatar Configuration) overrides this.
+AVATAR_CACHE=false
 
-# Display Options
+# ============================================================
+# Ban protest / appeal page
+# ============================================================
+PROTEST_DISCORD=#
+PROTEST_EMAIL=admin@example.com
+PROTEST_FORUM=#
+
+# ============================================================
+# What shows on the site
+# ============================================================
+SHOW_PLAYER_UUID=true
 SHOW_SILENT_PUNISHMENTS=true
 SHOW_SERVER_ORIGIN=true
 SHOW_SERVER_SCOPE=true
 SHOW_CONTACT_DISCORD=true
 SHOW_CONTACT_EMAIL=true
 SHOW_CONTACT_FORUM=true
+SHOW_MENU_PROTEST=true
+SHOW_MENU_STATS=true
+SHOW_MENU_ADMIN=true
 
-# SEO Configuration
-SITE_URL=
+# Cookie-free domain for CSS, JS, fonts and images (faster: no cookies sent with static requests).
+# Point a subdomain (e.g. https://static.yoursite.com) at the same web root, then set it here.
+# Also add that origin to script-src, style-src, font-src and img-src of the Content-Security-Policy
+# (.htaccess or nginx) and send "Access-Control-Allow-Origin: https://yoursite.com" for fonts.
+# Empty = static files come from this site.
+ASSETS_URL=
+
+# Site template: folder name in site-templates/ (default, bulma, or an uploaded one).
+# The admin panel (Settings > Templates) overrides this.
+TEMPLATE=default
+
+# Reverse proxy / Cloudflare: comma-separated IPs of the proxies that connect to PHP.
+# Only requests coming from these addresses may set the visitor IP (X-Forwarded-For, CF-Connecting-IP).
+# Empty = use the connecting address as is (correct without a proxy).
+TRUSTED_PROXIES=
+
+# Last menu item with a globe icon that links to your main website.
+# Empty HOME_LINK_URL = no item. The admin panel (SEO & Tracking) overrides these.
+# HOME_LINK_NEWTAB: true = new tab, false = same tab
+HOME_LINK_URL=
+HOME_LINK_LABEL=Main website
+HOME_LINK_NEWTAB=false
+
+# ============================================================
+# SEO
+# Crawler access, Google Analytics, the cookie notice and the privacy
+# page text are all set from the admin panel (SEO & Tracking tab), not here.
+# ============================================================
+SITE_LANG=en
+SITE_ROBOTS=index, follow
+SITE_TITLE_TEMPLATE={page} - {site}
+SITE_FAVICON=favicon.ico
+SITE_APPLE_ICON=apple-touch-icon.png
+SITE_OG_IMAGE=/og-image.png
+SITE_KEYWORDS=
 SITE_CHARSET=UTF-8
 SITE_VIEWPORT=width=device-width, initial-scale=1.0
-SITE_ROBOTS=index, follow
-SITE_DESCRIPTION=View and search player punishments on our Minecraft server
-SITE_TITLE_TEMPLATE={page} - {site}
-SITE_THEME_COLOR=#ef4444
-SITE_OG_IMAGE=/og-image.png
-SITE_TWITTER_SITE=@yourtwitter
-SITE_KEYWORDS=minecraft,litebans,punishments,bans,mutes,server
-
-# SEO Advanced
+SITE_AUTHOR=
+SITE_GENERATOR=LitebansU
+SITE_TWITTER_SITE=
+AVATAR_PROVIDER=crafatar
 SEO_ENABLE_SCHEMA=true
-SEO_ORGANIZATION_NAME=LiteBansU
-SEO_ORGANIZATION_LOGO=/logo.png
-SEO_SOCIAL_FACEBOOK=
-SEO_SOCIAL_TWITTER=
-SEO_SOCIAL_YOUTUBE=
 SEO_ENABLE_BREADCRUMBS=true
 SEO_ENABLE_SITEMAP=true
-SEO_CONTACT_TYPE=CustomerService
-SEO_CONTACT_PHONE=
-SEO_CONTACT_EMAIL=
-SEO_PRICE_CURRENCY=EUR
 SEO_LOCALE=en_US
-SEO_AI_TRAINING=true
+SEO_PRICE_CURRENCY=EUR
+SEO_CONTACT_TYPE=CustomerService
+SEO_ORGANIZATION_LOGO=
 SEO_GEO_REGION=
 SEO_GEO_PLACENAME=
 SEO_GEO_POSITION=
 SEO_FACEBOOK_APP_ID=
 SEO_TWITTER_CREATOR=
+# Set to false to send AI crawlers (GPTBot, ClaudeBot, ...) a noindex/nofollow signal
+SEO_AI_TRAINING=true
+SEO_ORGANIZATION_NAME=
+SEO_CONTACT_EMAIL=
+SEO_CONTACT_PHONE=
+SEO_SOCIAL_FACEBOOK=
+SEO_SOCIAL_TWITTER=
+SEO_SOCIAL_YOUTUBE=
 
-# Menu Display
-SHOW_MENU_PROTEST=true
-SHOW_MENU_STATS=true
-SHOW_MENU_ADMIN=true
+# ============================================================
+# Security
+# ============================================================
+SESSION_LIFETIME=3600
+RATE_LIMIT_REQUESTS=60
+RATE_LIMIT_WINDOW=3600
 
-# Performance & Cache
+# ============================================================
+# Cache
+# ============================================================
 CACHE_ENABLED=true
 CACHE_LIFETIME=3600
 
-# Demo Mode
-DEMO_MODE=false
-```
-
-$${\color{red}4.}$$ Log in to the admin panel using Google Auth or Discord Auth.  
-   The first user who logs in is automatically granted **admin** permissions.  
-   All additional users can be added in the **Users** section — just enter their name and email.  
-   The system will auto-sync permissions based on the **email address**, meaning Google/Discord login will automatically match the assigned role.  
-   Recommended: disable normal password login and enable Google Auth and/or Discord Auth.
-
-$${\color{red}5.}$$ Google Auth setup guide:
-
-#### Google OAuth Setup
-
-
-To get Google OAuth credentials:
-1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Create a new project or select existing one
-3. Enable Google+ API
-4. Create OAuth 2.0 credentials
-5. Add authorized redirect URI: `https://yoursite.com/admin/callback/google`
-
-```.env
-# Google OAuth Configuration
-GOOGLE_AUTH_ENABLED=true
-GOOGLE_CLIENT_ID=your_client_id.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=your_client_secret
+# ============================================================
+# Debugging — leave off in production
+# ============================================================
+DEBUG=false
+LOG_ERRORS=true
+ERROR_LOG_PATH=logs/error.log
 ```
 
 $${\color{red}6.}$$ Discord Auth setup guide:
@@ -163,11 +199,7 @@ DISCORD_CLIENT_SECRET=your_discord_client_secret
 
 $${\color{red}7.}$$ Fill in all required information and the web interface will be fully functional.
 
-$${\color{red}8.}$$ Optional: Ban Management module. https://example.com/install-demos.php
-- edit templates/admin/dashboard.php
-- Add this after this tag `</li>`: `<li class="nav-item" role="presentation"> <a class="nav-link" href="demos/"> <i class="fas fa-video"></i> Demo Management </a> </li>`
-
-$${\color{red}9.}$$ Enjoy the system — and if you like it, support us with a positive rating. 
+$${\color{red}8.}$$ Enjoy the system - and if you like it, support us with a positive rating. 
 
 $${\color{lightgreen}Thank \space you!}$$
 
